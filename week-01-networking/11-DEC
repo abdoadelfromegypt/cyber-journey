@@ -1,64 +1,247 @@
-
 # Week 01 — Day 01: Networking Foundations
 
-## OSI vs TCP/IP
+## 1. OSI vs TCP/IP
 
-OSI:
-- 7 Layers.
-- اكتب وظيفة كل Layer باختصار.
+### OSI Model — 7 Layers
 
-TCP/IP:
-- 4 Layers.
-- اكتب الفرق بينه وبين OSI.
+| Layer | Name | الوظيفة |
+|---|---|---|
+| 7 | Application | بتوفر خدمات الشبكة للبرامج، زي HTTP وDNS. |
+| 6 | Presentation | مسؤولة عن شكل البيانات، والتشفير وفك التشفير والضغط. |
+| 5 | Session | مسؤولة عن إدارة جلسات الاتصال بين التطبيقات. |
+| 4 | Transport | بتنظم نقل البيانات بين التطبيقات باستخدام TCP أو UDP، وبتتعامل مع Ports. |
+| 3 | Network | مسؤولة عن عناوين IP وتوصيل البيانات بين الشبكات المختلفة. |
+| 2 | Data Link | مسؤولة عن نقل البيانات داخل الشبكة المحلية باستخدام MAC Addresses وFrames. |
+| 1 | Physical | بتحول البيانات إلى 0 و1 وإشارات بتتنقل عن طريق الكابلات أو Wi-Fi. |
 
-## Encapsulation
+### TCP/IP Model — 4 Layers
+
+1. Application:
+   بتجمع وظائف أول 3 طبقات في OSI، وبتتعامل مع بروتوكولات التطبيقات زي HTTP وDNS.
+
+2. Transport:
+   مسؤولة عن نقل البيانات باستخدام TCP وUDP، وبتتعامل مع Ports.
+
+3. Internet:
+   مسؤولة عن IP Addresses وتحديد الطريق اللي البيانات هتمشي فيه بين الشبكات.
+
+4. Network Access:
+   مسؤولة عن نقل البيانات على الشبكة المحلية وتحويلها لإشارات قابلة للإرسال.
+
+### الفرق بين OSI وTCP/IP
+
+- OSI بيتكون من 7 Layers، أما TCP/IP بيتكون من 4 Layers.
+- OSI نموذج بنستخدمه علشان نفهم ونشرح طريقة عمل الشبكات.
+- TCP/IP هو مجموعة بروتوكولات مستخدمة فعلياً في اتصالات الإنترنت.
+- TCP/IP بيجمع بعض طبقات OSI مع بعض في طبقات أقل.
+
+---
+
+## 2. Encapsulation
+
+Encapsulation معناها إن كل طبقة بتضيف معلومات خاصة بيها على البيانات علشان تساعد في توصيلها.
+
+تخيل إنك بتبعت جواب:
+- بتحط الجواب في ظرف.
+- بتكتب عنوان المرسل والمستلم.
+- بتحط الظرف في كرتونة شحن.
+- شركة الشحن بتضيف معلومات النقل.
+
+نفس الفكرة بتحصل في الشبكات.
+
+### Data Units — PDU
 
 - Data:
+  دي البيانات الأصلية اللي التطبيق عايز يبعتها.
+
 - Segment:
+  البيانات بعد إضافة TCP Header.
+  لو بنستخدم UDP بنسميها Datagram.
+
 - Packet:
+  البيانات بعد إضافة IP Header.
+
 - Frame:
+  البيانات بعد إضافة معلومات Data Link، زي Source MAC وDestination MAC، وفي Ethernet بيكون فيه FCS في نهاية الإطار.
+
 - Bits:
+  في الآخر البيانات بتتحول إلى 0 و1 وبتتنقل على هيئة إشارات.
 
-اشرح ترتيب انتقال البيانات.
+### ترتيب انتقال البيانات
 
-## Packet dissection
+أثناء الإرسال:
 
-### Ethernet
+Data → Segment → Packet → Frame → Bits
+
+أثناء الاستقبال:
+
+Bits → Frame → Packet → Segment → Data
+
+### الفرق بين Encapsulation وDecapsulation
+
+- Encapsulation:
+  كل طبقة بتضيف المعلومات الخاصة بيها وإحنا بنجهز البيانات للإرسال.
+
+- Decapsulation:
+  الجهاز المستقبل بيستقبل البيانات وبيعالج معلومات كل طبقة علشان يوصل البيانات الأصلية للتطبيق.
+
+---
+
+## 3. Packet Dissection
+
+هنا هنبدأ نحلل الحزم باستخدام Wireshark ونشوف المعلومات الموجودة جوه كل طبقة.
+
+### Ethernet — Layer 2
+
 - Source MAC:
+  عنوان MAC الخاص بالواجهة اللي بعتت الـ Frame.
+
 - Destination MAC:
-- What I learned:
+  عنوان MAC الخاص بالواجهة اللي المفروض تستقبل الـ Frame على الشبكة المحلية.
 
-### IP
+- What I learned:
+  - MAC Address بيحدد واجهة الشبكة على مستوى الشبكة المحلية.
+  - Ethernet Header فيه Source MAC وDestination MAC.
+  - Ethernet Frame بيكون فيه FCS في النهاية علشان يساعد في اكتشاف أخطاء الإطار.
+  - لو البيانات رايحة لشبكة خارجية، الجهاز غالباً بيبعت الـ Frame إلى MAC Address الخاص بالـ Default Gateway.
+  - لما البيانات تعدي على Router، بيتم إنشاء Frame جديدة للوصلة اللي بعدها.
+
+### IP — Layer 3
+
 - Source IP:
+  عنوان IP الخاص بالجهاز اللي بعت البيانات.
+
 - Destination IP:
-- What I learned:
+  عنوان IP الخاص بالجهاز اللي المفروض يستقبل البيانات.
 
-### TCP
+- What I learned:
+  - IP Address بيحدد الجهاز أو واجهة الشبكة على مستوى IP.
+  - IP بيساعد في توصيل البيانات بين الشبكات المختلفة.
+  - IP Packet بتحتوي على بيانات طبقة Transport.
+  - IP Address مختلف عن MAC Address.
+  - الـ Router بيستخدم IP Address علشان يحدد الطريق المناسب للبيانات.
+
+### TCP — Layer 4
+
 - Source Port:
+  رقم المنفذ اللي خرجت منه البيانات على جهاز الإرسال.
+
 - Destination Port:
+  رقم المنفذ اللي البيانات رايحة له على الجهاز المستقبل.
+
 - Sequence Number:
+  رقم بيحدد مكان البيانات داخل تدفق TCP، وبيساعد في ترتيبها ومتابعتها.
+
 - Acknowledgment Number:
+  الرقم اللي بيوضح البايت التالي اللي المستقبل منتظره من الطرف التاني.
+
 - TCP Flags:
-- What I learned:
+  علامات بتحدد حالة الاتصال أو نوع التحكم اللي بيحصل، زي:
+  - SYN: بداية إنشاء الاتصال.
+  - ACK: تأكيد استلام البيانات.
+  - FIN: إنهاء الاتصال بشكل طبيعي.
+  - RST: إعادة ضبط الاتصال أو رفضه.
+  - PSH: طلب تمرير البيانات للتطبيق بدون تأخير غير ضروري.
+  - URG: بيوضح وجود بيانات مستعجلة.
 
-### Application/TLS
+- What I learned:
+  - TCP بيوفر آليات تساعد على وصول البيانات بالترتيب الصحيح.
+  - TCP بيستخدم ACK لتأكيد استلام البيانات.
+  - TCP ممكن يعيد إرسال البيانات لو حصل فقد.
+  - Source Port وDestination Port بيساعدوا في تحديد الاتصال والتطبيق المستقبِل.
+  - TCP بيستخدم Three-Way Handshake لإنشاء الاتصال.
+  - ترتيب المصافحة هو SYN → SYN-ACK → ACK.
+
+### Application / TLS
+
 - Protocol:
+  اكتب البروتوكول اللي ظهر عندك في Wireshark، زي TLS أو HTTP أو DNS.
+
 - Is the data encrypted?
+  اكتب Yes أو No أو Not enough evidence حسب اللي ظهر في الالتقاط.
+
 - What I learned:
+  - Application Layer بتتعامل مع البروتوكولات اللي التطبيقات بتستخدمها.
+  - HTTPS بيستخدم TLS علشان يحمي البيانات أثناء انتقالها.
+  - البيانات المحمية بالتشفير مش بتظهر عادةً كنص واضح في Wireshark.
+  - بعض المعلومات ممكن تفضل ظاهرة، زي IP Addresses وPorts وبعض معلومات TLS Handshake.
+  - ممكن تحتاج إعدادات فك تشفير مناسبة علشان تشوف محتوى البيانات المشفرة.
 
-## Wireshark display filters tested
+---
 
-- `ip.addr == MY_IP`
-  - Result:
+## 4. Wireshark Display Filters Tested
 
-- `tcp.port == 443`
-  - Result:
+### Filter 1
 
-- `dns`
-  - Result:
+`ip.addr == MY_IP`
 
-- `http`
-  - Result:
+- Result:
+  بيعرض الحزم اللي عنوان IP الخاص بيا ظاهر فيها، سواء كـ Source IP أو Destination IP.
 
-- `!(arp)`
-  - Result:
+- ملاحظة:
+  استبدل MY_IP بعنوان IP الحقيقي بتاع جهازك، مثال:
+
+`ip.addr == 192.168.1.10`
+
+### Filter 2
+
+`tcp.port == 443`
+
+- Result:
+  بيعرض حزم TCP اللي Source Port أو Destination Port فيها 443.
+
+- Port 443 هو المنفذ الافتراضي الشائع لخدمة HTTPS باستخدام TCP.
+
+### Filter 3
+
+`dns`
+
+- Result:
+  بيعرض الحزم اللي Wireshark تعرف عليها على إنها DNS Traffic.
+
+- DNS بيستخدم UDP Port 53 في أغلب الاستعلامات المعتادة، وممكن يستخدم TCP Port 53 كمان.
+
+### Filter 4
+
+`http`
+
+- Result:
+  بيعرض الحزم اللي Wireshark تعرف عليها على إنها HTTP.
+
+- HTTPS مش بيظهر عادةً كـ HTTP مقروء؛ لأن البيانات بتكون محمية باستخدام TLS.
+
+### Filter 5
+
+`!(arp)`
+
+- Result:
+  بيعرض كل الحزم ما عدا ARP Packets.
+
+- الفلتر ده مش بيمسح ARP من التسجيل، هو بس بيخفيها من العرض.
+
+---
+
+## 5. What Confused Me
+
+- الفرق بين MAC Address وIP Address وPort Number.
+- الفرق بين Segment وPacket وFrame وBits.
+- كل Header تابع لأنهي Layer؟
+- ليه Ethernet Frame بتتغير لما البيانات تعدي على Router؟
+- إزاي أقدر أشوف TCP وTLS في Wireshark؟
+- ليه بيانات HTTPS مش بتظهر كنص مقروء؟
+
+---
+
+## 6. What I Learned Today
+
+- فهمت إن OSI Model بيتكون من 7 Layers وTCP/IP Model بيتكون من 4 Layers.
+- عرفت وظيفة كل Layer بشكل أساسي.
+- فهمت إن Encapsulation معناها إضافة معلومات لكل طبقة أثناء تجهيز البيانات للإرسال.
+- فهمت إن Decapsulation هي العملية العكسية عند استقبال البيانات.
+- عرفت ترتيب وحدات البيانات: Data → Segment → Packet → Frame → Bits.
+- فهمت الفرق بين TCP وUDP.
+- عرفت إن TCP بيوفر آليات للتأكيد والترتيب وإعادة الإرسال.
+- عرفت إن UDP مش بيضمن وصول البيانات أو ترتيبها.
+- فهمت الفرق بين IP Address وMAC Address وPort Number.
+- بدأت أتعامل مع Wireshark وأستخدم Display Filters لتحليل حركة الشبكة.
+- عرفت إن كل Layer ليها Header ومعلومات خاصة بيها بتساعد في نقل البيانات.
