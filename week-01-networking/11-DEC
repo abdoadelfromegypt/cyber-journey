@@ -1,0 +1,64 @@
+
+# Week 01 — Day 01: Networking Foundations
+
+## OSI vs TCP/IP
+
+OSI:
+- 7 Layers.
+- اكتب وظيفة كل Layer باختصار.
+
+TCP/IP:
+- 4 Layers.
+- اكتب الفرق بينه وبين OSI.
+
+## Encapsulation
+
+- Data:
+- Segment:
+- Packet:
+- Frame:
+- Bits:
+
+اشرح ترتيب انتقال البيانات.
+
+## Packet dissection
+
+### Ethernet
+- Source MAC:
+- Destination MAC:
+- What I learned:
+
+### IP
+- Source IP:
+- Destination IP:
+- What I learned:
+
+### TCP
+- Source Port:
+- Destination Port:
+- Sequence Number:
+- Acknowledgment Number:
+- TCP Flags:
+- What I learned:
+
+### Application/TLS
+- Protocol:
+- Is the data encrypted?
+- What I learned:
+
+## Wireshark display filters tested
+
+- `ip.addr == MY_IP`
+  - Result:
+
+- `tcp.port == 443`
+  - Result:
+
+- `dns`
+  - Result:
+
+- `http`
+  - Result:
+
+- `!(arp)`
+  - Result:
