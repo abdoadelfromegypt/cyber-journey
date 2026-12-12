@@ -1,0 +1,685 @@
+# TCP, UDP, Ports & Wireshark – Practical Notes
+
+## 1. MAC Address vs IP Address
+
+قبل ما نفهم TCP وUDP، لازم نفرّق بين حاجتين أساسيتين: MAC Address وIP Address.
+
+### MAC Address
+
+الـMAC Address هو عنوان كارت الشبكة (Network Interface) داخل الشبكة المحلية.
+
+يعني إيه؟
+
+تخيّل إن عندك عمارة فيها شقق كتير:
+- العمارة ليها عنوان.
+- كل شقة ليها رقم يميزها.
+
+الـMAC شبه رقم الشقة، والـIP شبه عنوان العمارة.
+
+مثال:
+
+```text
+MAC Address: 00:1A:2B:3C:4D:5E
+```
+
+الـMAC Address بيُستخدم في توصيل البيانات داخل الشبكة المحلية (Local Network).
+
+### IP Address
+
+الـIP Address هو عنوان الجهاز على الشبكة، وبيساعد الأجهزة والـRouters يوصلوا البيانات للشبكة أو الجهاز المطلوب.
+
+مثال:
+
+```text
+192.168.1.10
+```
+
+الـIP بيُستخدم في الاتصال بين الشبكات المختلفة، مش بس داخل الشبكة المحلية.
+
+### الفرق الأساسي
+
+| MAC Address | IP Address |
+|---|---|
+| عنوان كارت الشبكة | عنوان الجهاز على الشبكة |
+| بيُستخدم في Local Network | بيُستخدم في الاتصال بين الشبكات |
+| Layer 2 | Layer 3 |
+| مثال: `00:1A:2B:3C:4D:5E` | مثال: `192.168.1.10` |
+
+### دور الـRouter
+
+لما جهازك يبعت بيانات لجهاز موجود على شبكة مختلفة:
+
+1. جهازك يعرف إن الوجهة خارج الشبكة المحلية.
+2. يبعت الـFrame للـDefault Gateway باستخدام MAC Address الخاص بالـRouter.
+3. الـRouter يفحص Destination IP ويحدد الطريق المناسب.
+4. عند كل شبكة جديدة، بيتم تكوين Frame جديد بعناوين MAC مناسبة للوصلة الجديدة.
+
+**معلومة مهمة:**
+
+في الاتصال العادي، الـSource IP وDestination IP بيفضلوا نفسهم أثناء انتقال الـPacket بين الـRouters، لكن الـMAC Addresses بتتغير من وصلة لشبكة تانية.
+
+ممكن الـIP نفسه يتغير في حالات زي NAT.
+
+احفظها كده:
+
+```text
+MAC = التوصيل داخل الشبكة المحلية
+IP  = تحديد مصدر ووجهة الاتصال بين الشبكات
+```
+
+---
+
+## 2. TCP vs UDP
+
+الـTCP والـUDP بروتوكولين موجودين في Transport Layer.
+
+وظيفتهم الأساسية إنهم ينقلوا البيانات بين التطبيقات على الأجهزة المختلفة.
+
+لكن كل واحد ليه طريقة مختلفة.
+
+### TCP – Transmission Control Protocol
+
+الـTCP بروتوكول بيعتمد على الاتصال (Connection-oriented).
+
+يعني قبل ما يبدأ تبادل البيانات، بيعمل Connection بين الجهازين.
+
+تخيّل إنك بتبعت ملف مهم لشخص:
+
+- عايز تتأكد إن كل البيانات وصلت.
+- عايز البيانات توصل بالترتيب.
+- لو جزء ضاع، عايز يتبعت تاني.
+
+دي الفكرة الأساسية للـTCP.
+
+أهم خصائص TCP:
+
+1. بيبدأ الاتصال عن طريق Three-Way Handshake.
+2. بيستخدم Acknowledgment (ACK) لتأكيد استلام البيانات.
+3. بيضمن ترتيب البيانات عند تسليمها للتطبيق.
+4. بيقدر يعيد إرسال البيانات المفقودة.
+5. بيستخدم Flow Control للتحكم في معدل إرسال البيانات.
+6. بيستخدم Congestion Control للتعامل مع ازدحام الشبكة.
+
+أمثلة على استخدام TCP:
+
+- تحميل الملفات.
+- فتح مواقع HTTPS.
+- تسجيل الدخول للمواقع.
+- SSH.
+
+### UDP – User Datagram Protocol
+
+الـUDP بروتوكول Connectionless.
+
+يعني مش محتاج يعمل Connection Setup قبل إرسال البيانات.
+
+تخيّل إنك بتبعت رسالة سريعة:
+- مش بتستنى تأكيد استلام.
+- مش بتطلب إعادة إرسال تلقائي لو الرسالة ضاعت.
+- المهم إن البيانات توصل بسرعة وبأقل Overhead.
+
+أهم خصائص UDP:
+
+1. مفيش Three-Way Handshake.
+2. مفيش ACK على مستوى UDP لتأكيد استلام كل Datagram.
+3. مفيش ضمان لترتيب وصول البيانات.
+4. مفيش إعادة إرسال تلقائية من UDP نفسه.
+5. Header أصغر من TCP.
+6. مناسب للتطبيقات اللي بتحتاج سرعة وزمن استجابة قليل.
+
+أمثلة على استخدام UDP:
+
+- مكالمات الصوت والفيديو.
+- بعض الألعاب Online.
+- DNS في الاستخدام الشائع.
+- DHCP.
+
+### مقارنة TCP وUDP
+
+| TCP | UDP |
+|---|---|
+| Connection-oriented | Connectionless |
+| بيعمل Handshake | مفيش Handshake |
+| ACK | مفيش ACK على مستوى UDP |
+| بيدعم إعادة الإرسال | مفيش إعادة إرسال تلقائية |
+| بيحافظ على ترتيب البيانات عند التسليم | مفيش ضمان للترتيب |
+| Header أكبر | Header أصغر |
+| موثوق في نقل البيانات | لا يضمن وصول كل Datagram |
+
+### إمتى أستخدم كل واحد؟
+
+استخدم TCP لما وصول البيانات وترتيبها مهمين، زي تحميل ملف أو تسجيل الدخول.
+
+استخدم UDP لما السرعة وتقليل التأخير مهمين، وممكن التطبيق يتعامل بنفسه مع فقدان بعض البيانات.
+
+**معلومة مهمة:**
+
+DNS غالبًا بيستخدم UDP Port 53، لكنه ممكن يستخدم TCP Port 53 في حالات معينة.
+
+---
+
+## 3. Ports & Sockets
+
+دلوقتي عرفنا إن IP بيحدد الجهاز، لكن الجهاز الواحد ممكن يشغّل برامج وخدمات كتير في نفس الوقت.
+
+هنا بييجي دور الـPort.
+
+### يعني إيه Port؟
+
+الـPort رقم بيحدد التطبيق أو الخدمة اللي المفروض تستقبل البيانات على الجهاز.
+
+مثال:
+
+```text
+192.168.1.10:51842
+```
+
+- `192.168.1.10` = IP Address.
+- `51842` = Port Number.
+
+الـIP بيقولك الجهاز فين، والـPort بيحدد التطبيق أو نقطة الاتصال على الجهاز.
+
+### أشهر Ports
+
+| Port | Protocol / Service |
+|---:|---|
+| 20 | FTP Data |
+| 21 | FTP Control |
+| 22 | SSH |
+| 23 | Telnet |
+| 25 | SMTP |
+| 53 | DNS |
+| 67 | DHCP Server |
+| 68 | DHCP Client |
+| 80 | HTTP |
+| 110 | POP3 |
+| 143 | IMAP |
+| 443 | HTTPS |
+
+### Source Port vs Destination Port
+
+لما جهازك يفتح موقع HTTPS، غالبًا بيحصل اتصال بالشكل ده:
+
+```text
+192.168.1.10:51842 → 142.x.x.x:443
+```
+
+نفهم المثال:
+
+**Client:**
+
+```text
+192.168.1.10:51842
+```
+
+- `192.168.1.10` = عنوان جهازك.
+- `51842` = Source Port مؤقت اختاره جهازك.
+
+**Server:**
+
+```text
+142.x.x.x:443
+```
+
+- `142.x.x.x` = عنوان السيرفر.
+- `443` = Destination Port الخاص بخدمة HTTPS.
+
+الـSource Port غالبًا بيكون Ephemeral Port، يعني Port مؤقت بيختاره نظام التشغيل.
+
+### يعني إيه Socket؟
+
+الـSocket هو نقطة اتصال شبكية مرتبطة بعنوان IP ورقم Port وبروتوكول النقل.
+
+مثال:
+
+```text
+TCP Socket:
+192.168.1.10:51842
+```
+
+في الاتصال الكامل، بنبص على الطرفين مع بعض:
+
+```text
+Protocol: TCP
+
+Source:
+192.168.1.10:51842
+
+Destination:
+142.x.x.x:443
+```
+
+التركيبة دي بتساعدنا نحدد الـConnection أو الـFlow.
+
+---
+
+## 4. TCP Three-Way Handshake
+
+دي من أهم الحاجات اللي لازم تعرف تكتشفها بنفسك في Wireshark.
+
+قبل ما جهازك يبدأ إرسال بيانات TCP، بيتم إنشاء الاتصال باستخدام Three-Way Handshake.
+
+العملية بتتكون من 3 خطوات:
+
+### Step 1: SYN
+
+الـClient يبعت Packet فيها SYN للسيرفر.
+
+معناها:
+
+"أنا عايز أبدأ اتصال TCP معاك."
+
+مثال:
+
+```text
+Client → Server
+Flags: SYN
+```
+
+### Step 2: SYN, ACK
+
+السيرفر يستقبل الطلب ويرد بـ SYN وACK.
+
+معناها:
+
+"وصلني طلب الاتصال، وأنا موافق أبدأ الاتصال."
+
+مثال:
+
+```text
+Server → Client
+Flags: SYN, ACK
+```
+
+### Step 3: ACK
+
+الـClient يرد بـ ACK.
+
+معناها:
+
+"وصلني ردك، الاتصال اتفتح."
+
+مثال:
+
+```text
+Client → Server
+Flags: ACK
+```
+
+### الشكل الكامل
+
+```text
+       CLIENT                    SERVER
+          |                         |
+          | -------- SYN -------->  |
+          |                         |
+          | <----- SYN, ACK ------- |
+          |                         |
+          | -------- ACK -------->  |
+          |                         |
+          |     CONNECTION OPEN     |
+```
+
+بعد الخطوات دي، اتصال TCP بقى جاهز لنقل البيانات.
+
+### ليه بنستخدم Handshake؟
+
+علشان الطرفين يتأكدوا إن الاتصال ممكن يبدأ، ويتبادلوا معلومات البداية زي Initial Sequence Numbers وبعض إعدادات الاتصال.
+
+### TCP vs TLS vs HTTP
+
+لما تفتح موقع HTTPS، فيه مراحل مختلفة:
+
+1. TCP: إنشاء الاتصال بين جهازك والسيرفر.
+2. TLS: التفاوض على إعدادات التشفير وإنشاء مفاتيح الجلسة.
+3. HTTP: إرسال طلب الصفحة واستقبال الرد، وبيكون محمي داخل TLS.
+
+احفظها:
+
+```text
+TCP = Establish the connection
+TLS = Secure the communication
+HTTP = Transfer web requests and responses
+```
+
+**مهم:** HTTPS مش هو TCP. HTTPS هو HTTP مؤمّن باستخدام TLS، وغالبًا بيشتغل فوق TCP على Port 443.
+
+---
+
+# 5. Wireshark Practical Lab
+
+## الهدف من اللاب
+
+مش كفاية تعرف تعريف TCP وUDP.
+
+المهم تقدر تفتح PCAP وتعرف بنفسك:
+
+- مين الـClient؟
+- مين الـServer؟
+- الاتصال TCP ولا UDP؟
+- الـSource Port كام؟
+- الـDestination Port كام؟
+- فين SYN؟
+- فين SYN-ACK؟
+- هل ظهر TLS بعد إنشاء الاتصال؟
+
+## Step 1: Start Capture
+
+1. افتح Wireshark.
+2. اختار واجهة الشبكة النشطة:
+   - Wi-Fi لو متصل لاسلكيًا.
+   - Ethernet لو متصل بكابل.
+3. اضغط Start Capture.
+4. افتح نافذة Private/Incognito في المتصفح.
+5. افتح الموقع:
+
+```text
+https://example.com
+```
+
+6. انتظر شوية.
+7. ارجع لـWireshark واضغط Stop.
+
+دلوقتي عندك Capture يحتوي على الترافيك اللي حصل أثناء فتح الموقع.
+
+## Step 2: Display Filters
+
+الـDisplay Filter بيساعدك تعرض نوع معين من الـPackets بدل ما تشوف كل الترافيك.
+
+مهم: الـDisplay Filter مش بيحذف الـPackets من الـCapture، هو بس بيخفي اللي مش مطابق للفلتر.
+
+### عرض كل TCP Packets
+
+```wireshark
+tcp
+```
+
+### عرض الاتصالات على Port 443
+
+```wireshark
+tcp.port == 443
+```
+
+ده هيعرض TCP Packets اللي Source Port أو Destination Port بتاعها 443.
+
+### عرض SYN فقط في بداية الاتصال
+
+```wireshark
+tcp.flags.syn == 1 && tcp.flags.ack == 0
+```
+
+ده بيساعدك تلاقي أول Packet في TCP Handshake.
+
+### عرض SYN-ACK
+
+```wireshark
+tcp.flags.syn == 1 && tcp.flags.ack == 1
+```
+
+ده بيساعدك تلاقي رد السيرفر.
+
+### عرض UDP Packets
+
+```wireshark
+udp
+```
+
+### عرض DNS Traffic
+
+```wireshark
+dns
+```
+
+### عرض TCP Stream محدد
+
+```wireshark
+tcp.stream eq 0
+```
+
+الرقم `0` هنا مثال لأول Stream في الـCapture. ممكن يكون عندك Streams بأرقام مختلفة.
+
+## Step 3: Identify the Client and Server
+
+افترض إنك لقيت Packet بالشكل ده:
+
+```text
+Source:
+192.168.1.10:51842
+
+Destination:
+93.184.216.34:443
+
+Protocol:
+TCP
+```
+
+نعرف منين مين Client ومين Server؟
+
+- جهازك هو Client لأنه بدأ الاتصال.
+- السيرفر هو الطرف اللي استقبل طلب الاتصال.
+- Source Port `51842` هو Port مؤقت على جهازك.
+- Destination Port `443` هو Port الخاص بخدمة HTTPS.
+
+لكن خلي بالك: لازم تتبع بداية الاتصال واتجاه الـSYN علشان تحدد مين بدأ الاتصال فعلًا.
+
+## Step 4: Find the TCP Handshake
+
+استخدم الفلاتر دي بالترتيب:
+
+**1. SYN**
+
+```wireshark
+tcp.flags.syn == 1 && tcp.flags.ack == 0
+```
+
+دور على أول SYN خارج من جهازك.
+
+**2. SYN-ACK**
+
+```wireshark
+tcp.flags.syn == 1 && tcp.flags.ack == 1
+```
+
+دور على الرد القادم من السيرفر.
+
+**3. ACK**
+
+```wireshark
+tcp.flags.ack == 1 && tcp.flags.syn == 0
+```
+
+دور على ACK اللي بيكمل الـHandshake.
+
+ملاحظة: الفلتر الثالث ممكن يعرض ACK Packets كتير بعد بداية الاتصال، مش بس الـACK الثالث. راجع ترتيب الـPackets وعناوين المصدر والوجهة.
+
+## Step 5: Check TLS
+
+بعد ما تلاقي TCP Handshake، شوف هل فيه TLS Packets على نفس الاتصال.
+
+جرّب:
+
+```wireshark
+tls
+```
+
+لو ظهر TLS، افتح تفاصيل الـPacket وشوف هل فيه Client Hello أو Server Hello.
+
+في العادة هتلاقي التسلسل:
+
+```text
+TCP SYN
+TCP SYN, ACK
+TCP ACK
+TLS Client Hello
+TLS Server Hello
+Encrypted Application Data
+```
+
+مش شرط كل الـPackets تظهر بنفس الشكل في كل Capture، وممكن بعض تفاصيل TLS تكون مش ظاهرة حسب إصدار البروتوكول وإعدادات الاتصال.
+
+---
+
+# 6. Useful Wireshark Filters
+
+| Filter | الاستخدام |
+|---|---|
+| `tcp` | عرض TCP Traffic |
+| `udp` | عرض UDP Traffic |
+| `dns` | عرض DNS Packets |
+| `tls` | عرض TLS Traffic |
+| `tcp.port == 443` | عرض TCP Traffic على Port 443 |
+| `tcp.port == 80` | عرض TCP Traffic على Port 80 |
+| `udp.port == 53` | عرض UDP Traffic على Port 53 |
+| `ip.addr == 192.168.1.10` | عرض الترافيك المرتبط بعنوان IP محدد |
+| `tcp.flags.syn == 1 && tcp.flags.ack == 0` | عرض SYN الأول |
+| `tcp.flags.syn == 1 && tcp.flags.ack == 1` | عرض SYN-ACK |
+| `tcp.stream eq 0` | عرض Stream رقم 0 |
+| `!(arp)` | إخفاء ARP Packets |
+
+### الفرق بين Capture Filter وDisplay Filter
+
+**Capture Filter:**
+
+بتحدده قبل ما تبدأ Capture، وبيحدد إيه اللي Wireshark يسجله من البداية.
+
+**Display Filter:**
+
+بتستخدمه بعد أو أثناء الـCapture علشان تعرض Packets معينة من البيانات اللي اتسجلت.
+
+---
+
+# 7. Important Notes & Common Mistakes
+
+### 1. مش كل HTTPS Traffic لازم يظهر DNS
+
+ممكن تفتح موقع ومتشوفش DNS Packets بسبب:
+
+- DNS Cache.
+- المتصفح استخدم نتيجة DNS محفوظة.
+- استخدام DNS over HTTPS (DoH).
+- الجهاز أو الشبكة استخدموا DNS Resolver مختلف.
+
+### 2. Port 443 مش معناه إن كل Packet فيها بيانات HTTPS
+
+Port 443 هو الـPort الشائع لاتصالات HTTPS عبر TCP، لكن لازم تفحص البروتوكول ومحتوى الـPackets علشان تعرف إيه اللي بيحصل.
+
+### 3. UDP مش معناه إن مفيش أي Reliability
+
+UDP نفسه مش بيضمن وصول البيانات أو ترتيبها، لكن التطبيق اللي بيستخدمه ممكن يبني آليات Reliability فوقه.
+
+### 4. TCP ACK مش معناه إن التطبيق استلم البيانات
+
+ACK في TCP بيأكد استلام البيانات على مستوى TCP، مش بالضرورة إن التطبيق نفسه عالجها.
+
+### 5. متخلطش بين IP وPort
+
+```text
+IP   = Which device?
+Port = Which application endpoint?
+```
+
+---
+
+# 8. Practical Lab Tasks
+
+نفّذ المهام دي بنفسك على Capture من جهازك وشبكتك.
+
+- [ ] افتح Wireshark وابدأ Capture.
+- [ ] افتح `https://example.com`.
+- [ ] اعرض كل TCP Packets.
+- [ ] اعثر على اتصال باستخدام Port 443.
+- [ ] حدد أول SYN.
+- [ ] حدد SYN-ACK.
+- [ ] حدد ACK الثالث.
+- [ ] استخرج Source IP وSource Port.
+- [ ] استخرج Destination IP وDestination Port.
+- [ ] حدد مين الـClient ومين الـServer.
+- [ ] افحص هل ظهر TLS بعد الـHandshake.
+- [ ] جرّب فلتر UDP.
+- [ ] جرّب فلتر DNS، ولاحظ هل ظهرت DNS Requests.
+
+## 9. My PCAP Analysis
+
+اكتب نتائج التحليل هنا بعد ما تنفذ اللاب:
+
+### Connection Information
+
+```text
+Protocol: TCP
+
+Client IP:
+Client Port:
+
+Server IP:
+Server Port:
+
+Destination Service:
+```
+
+### TCP Three-Way Handshake
+
+```text
+1. SYN Packet Number:
+2. SYN-ACK Packet Number:
+3. ACK Packet Number:
+```
+
+### TLS Information
+
+```text
+Did TLS appear?:
+
+Client Hello Packet:
+Server Hello Packet:
+```
+
+### My Observation
+
+```text
+What happened when I opened example.com?
+
+Which packet started the connection?
+
+How did I identify the client and server?
+
+What happened after the TCP handshake?
+```
+
+---
+
+# 10. Quick Revision – اختبر نفسك
+
+حاول تجاوب على الأسئلة دي من غير ما ترجع للشرح:
+
+1. إيه الفرق بين MAC Address وIP Address؟
+2. ليه TCP بيستخدم Three-Way Handshake؟
+3. إيه الفرق بين TCP وUDP؟
+4. Port 443 بيستخدم غالبًا في إيه؟
+5. إيه الفرق بين Source Port وDestination Port؟
+6. إزاي تعرف مين الـClient ومين الـServer من الـPCAP؟
+7. إيه ترتيب SYN وSYN-ACK وACK؟
+8. هل HTTPS هو نفسه TCP؟
+9. ليه ممكن متشوفش DNS Traffic في Wireshark؟
+10. إيه الفرق بين Capture Filter وDisplay Filter؟
+
+## Final Summary
+
+```text
+MAC Address = Local Network Delivery
+IP Address  = Network Addressing
+TCP         = Reliable, Connection-oriented Transport
+UDP         = Connectionless, Lightweight Transport
+Port        = Application Endpoint
+Socket      = IP + Port + Transport Protocol
+SYN         = Request to Start TCP Connection
+SYN-ACK     = Server Accepts and Acknowledges
+ACK         = Client Completes the Handshake
+TLS         = Secures the Communication
+HTTPS       = HTTP over TLS
+Wireshark   = Network Packet Analysis
+```
+
+
+---
+
+**Safety Note:** حلّل الترافيك الخاص بجهازك وشبكتك أو اللي عندك تصريح بتحليله. متشاركش PCAP خام لو فيه بيانات شخصية أو جلسات اتصال خاصة.
