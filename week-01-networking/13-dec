@@ -1,0 +1,120 @@
+# DNS, DHCP, HTTP – Day 03
+
+## 1. DNS
+
+DNS هو نظام مسؤول عن ترجمة أسماء النطاقات إلى معلومات شبكية مثل IP Addresses.
+
+### DNS Components
+
+- DNS Resolver: يبحث عن الإجابة نيابة عن العميل.
+- Root DNS: يوجه البحث إلى خوادم TLD.
+- TLD DNS: يوجه البحث إلى Authoritative DNS.
+- Authoritative DNS: يقدم الإجابات الرسمية للدومين.
+
+### DNS Records
+
+- A: يربط اسم الدومين بعنوان IPv4.
+- AAAA: يربط اسم الدومين بعنوان IPv6.
+- CNAME: يربط اسماً باسم نطاق آخر.
+- MX: يحدد خوادم استقبال البريد الإلكتروني.
+- HTTPS: يقدم معلومات عن نقاط نهاية وخدمات HTTPS.
+
+### DNS TTL
+
+مدة الاحتفاظ بسجل DNS في Cache قبل انتهاء صلاحيته.
+
+### DNS Analysis
+
+- Domain:
+- Query Type:
+- Query Source IP:
+- Query Destination IP:
+- Response:
+- Returned Data:
+- TTL:
+
+## 2. DHCP
+
+DHCP هو بروتوكول يوزع إعدادات الشبكة تلقائياً على الأجهزة.
+
+### DHCP Configuration
+
+- IP Address:
+- Subnet Mask:
+- Default Gateway:
+- DHCP Server:
+- DNS Servers:
+- Lease Obtained:
+- Lease Expires:
+
+### DHCP DORA
+
+1. Discover: العميل يبحث عن DHCP Server.
+2. Offer: السيرفر يعرض إعدادات الشبكة.
+3. Request: العميل يطلب الإعدادات.
+4. Acknowledge: السيرفر يؤكد تخصيص الإعدادات.
+
+DHCP يستخدم UDP Port 67 و68.
+
+## 3. HTTP
+
+HTTP هو بروتوكول تبادل طلبات واستجابات الويب.
+
+### HTTP Methods
+
+- GET: طلب بيانات.
+- POST: إرسال بيانات.
+- PUT: إنشاء أو استبدال مورد.
+- PATCH: تعديل جزء من مورد.
+- DELETE: طلب حذف مورد.
+
+### HTTP Status Codes
+
+- 200: Success.
+- 301: Permanent Redirect.
+- 302: Temporary Redirect.
+- 404: Not Found.
+- 500: Internal Server Error.
+
+### HTTP Analysis
+
+- Request Method:
+- Host:
+- Request URI:
+- HTTP Version:
+- Status Code:
+- Content-Type:
+
+## 4. HTTPS and TLS
+
+HTTPS هو HTTP عبر اتصال مؤمن باستخدام TLS.
+
+TLS يوفر التشفير والتحقق من هوية السيرفر وسلامة البيانات.
+
+### HTTPS over TCP
+
+1. TCP SYN.
+2. TCP SYN-ACK.
+3. TCP ACK.
+4. TLS Handshake.
+5. Encrypted Application Data.
+
+HTTP/3 يستخدم QUIC فوق UDP.
+
+## 5. Wireshark Filters
+
+- dns
+- dns.flags.response == 0
+- dns.flags.response == 1
+- http
+- http.request
+- http.response
+- bootp
+- udp.port == 67 || udp.port == 68
+- tcp
+
+## 6. Website Connection Flow
+
+DHCP → DNS → TCP → TLS → HTTP Request → HTTP Response
+
+ملاحظة: هذا هو التسلسل الأساسي لاتصال HTTPS التقليدي فوق TCP، وليس كل اتصالات الويب الحديثة.
