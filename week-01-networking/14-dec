@@ -1,0 +1,40 @@
+# **NAT, Routing, TLS**
+
+## **NAT**
+
+- Private IP: 192.168.1.10
+- Default Gateway: 192.168.1.1
+- NAT/PAT معناه: NAT (Network Address Translation) هو تحويل Private IP إلى Public IP للوصول إلى الإنترنت، وPAT (Port Address Translation) يسمح لأجهزة متعددة بمشاركة Public IP واحد باستخدام أرقام Ports مختلفة.
+
+## **Routing**
+
+- أول Hop في tracert: Default Gateway (192.168.1.1).
+- Default Route معناها: المسار الافتراضي الذي يستخدمه الراوتر لإرسال البيانات عندما لا يجد مسارًا محددًا للشبكة المطلوبة (0.0.0.0/0).
+- Next Hop معناه: عنوان IP للراوتر التالي الذي يتم إرسال Packet إليه للوصول إلى الشبكة المستهدفة.
+
+## **TLS PCAP**
+
+- Client IP:Port: 192.168.1.10:51524
+- Server IP:Port: 93.184.216.34:443
+- ClientHello packet: أول رسالة يرسلها Client لبدء TLS Handshake، ويحتوي على TLS versions وCipher Suites وClient Random.
+- ServerHello packet: رد السيرفر لتحديد TLS version وCipher Suite المستخدمين في الاتصال.
+- Certificate issuer: الجهة المصدرة لشهادة SSL/TLS، وتُسمى Certificate Authority (CA).
+- لماذا لا أرى HTTP content؟ لأن الاتصال يستخدم HTTPS، ومحتوى HTTP يتم تشفيره داخل TLS، لذلك لا يظهر كنص واضح في Wireshark بدون فك التشفير.
+
+## **الرحلة الكاملة**
+
+```
+Device
+  ↓
+Router / NAT
+  ↓
+Internet Routing
+  ↓
+Server:443
+  ↓
+TCP
+  ↓
+TLS Handshake
+  ↓
+HTTPS (Encrypted HTTP Data)
+```
